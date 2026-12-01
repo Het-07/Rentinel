@@ -150,29 +150,5 @@ does **not** estimate real-world accuracy. Known gaps that show up even here:
 5. **LLM attack-success study:** `NaiveJudge` vs. `GuardedJudge` across several local models.
 6. **Browser extension and screenshot input:** check the listing a renter is viewing, or a screenshot someone sent them (text read from images still goes through the firewall).
 
-## Project layout
-
-| Path | What it does |
-|---|---|
-| `src/rentinel/firewall.py` | Normalizes obfuscated text, extracts hidden HTML text, detects and removes instructions aimed at AI |
-| `src/rentinel/agents/firewall_agent.py` | Turns firewall findings into a fraud signal |
-| `src/rentinel/agents/scam_patterns.py` | Retrieves documented scam patterns found in the listing, with cited sources |
-| `src/rentinel/agents/price.py` | Compares rent with local comparables or the Statistics Canada baseline |
-| `src/rentinel/agents/images.py` | Detects photos reused from other listings with perceptual hashing |
-| `src/rentinel/agents/consistency.py` | Finds contradictions in bedrooms, price and location |
-| `src/rentinel/retrieval.py` | Hybrid regex and BM25 retrieval over the scam-pattern knowledge base |
-| `src/rentinel/knowledge/scam_patterns.yaml` | Scam patterns with severities, examples and sources |
-| `src/rentinel/orchestrator.py` | Runs the agents in parallel and combines their signals into a verdict |
-| `src/rentinel/store.py` | Local index of rents and photo fingerprints (SQLite) |
-| `src/rentinel/llm.py` | Optional LLM explainer, plus naive and guarded LLM judges for evaluation |
-| `src/rentinel/api.py` | FastAPI service and demo page |
-| `src/rentinel/web/index.html` | Demo page |
-| `src/rentinel/mcp_server.py` | MCP server for Claude Code and other agents |
-| `src/rentinel/data/import_statcan.py` | Statistics Canada rent-table importer |
-| `src/rentinel/data/rent_baselines.csv` | Statistics Canada asking rents, Q2 2026 |
-| `src/rentinel/data/rent_baselines.sample.csv` | Illustrative baselines for tests and the benchmark |
-| `eval/` | Benchmark generator, runner and results |
-| `tests/` | pytest suite |
-
 Not legal or financial advice. A low score does not guarantee a listing is genuine: always view
 the unit and sign a lease before paying.
