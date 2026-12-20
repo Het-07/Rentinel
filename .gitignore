@@ -11,3 +11,6 @@ eval/heldout/
 
 .idea/
 raw_data/
+# local notes / macOS
+docs/
+.DS_Store
