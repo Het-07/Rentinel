@@ -16,7 +16,7 @@ def _env(name: str, default: str) -> str:
 class Settings:
     db_path: str = field(default_factory=lambda: _env("DB_PATH", "rentinel.db"))
     baselines_csv: str = field(
-        default_factory=lambda: _env("BASELINES_CSV", str(PACKAGE_DIR / "data" / "rent_baselines.sample.csv"))
+        default_factory=lambda: _env("BASELINES_CSV", str(PACKAGE_DIR / "data" / "rent_baselines.csv"))
     )
     knowledge_path: str = field(
         default_factory=lambda: _env("KNOWLEDGE_PATH", str(PACKAGE_DIR / "knowledge" / "scam_patterns.yaml"))

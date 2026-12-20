@@ -21,7 +21,9 @@ from pathlib import Path
 ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT.parent / "src"))
 
-from rentinel.config import Settings  # noqa: E402
+from rentinel.config import PACKAGE_DIR, Settings  # noqa: E402
+
+SAMPLE_BASELINES = str(PACKAGE_DIR / "data" / "rent_baselines.sample.csv")
 from rentinel.models import Listing  # noqa: E402
 from rentinel.agents.images import load_images, phash_hex  # noqa: E402
 from rentinel.orchestrator import AGENT_NAMES, Orchestrator  # noqa: E402
@@ -86,7 +88,9 @@ def metrics(rows: list[dict], flagged: list[bool], scores: list[float]) -> dict:
 
 
 def run_system(rows, corpus, disable=()) -> tuple[dict, list[float]]:
-    orch = Orchestrator(settings=Settings(), store=seeded_store(corpus), disable=disable)
+    settings = Settings()
+    settings.baselines_csv = SAMPLE_BASELINES  # the benchmark is built around the sample baselines
+    orch = Orchestrator(settings=settings, store=seeded_store(corpus), disable=disable)
     flagged, scores, latencies = [], [], []
     for r in rows:
         t = time.perf_counter()
