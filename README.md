@@ -94,14 +94,18 @@ By default Rentinel uses the real StatCan baselines; set `RENTINEL_BASELINES_CSV
 
 ### Use it from Claude Code (MCP server)
 
-Rentinel ships an MCP server, so AI agents can call it as a tool:
+Rentinel ships an MCP server, so AI agents can call it as a tool. After installing with the `mcp`
+extra, run this from the project folder, pointing at the Python of the virtual environment where
+Rentinel is installed:
 
 ```bash
-claude mcp add rentinel -- python -m rentinel.mcp_server
+claude mcp add rentinel -- "$(pwd)/.venv/bin/python" -m rentinel.mcp_server
 ```
 
 Tools: `check_rental_listing` (full verdict with findings) and `scan_for_injection` (firewall only, for
 any untrusted text or HTML). Then ask Claude Code something like *"Is this rental listing a scam? ..."*.
+
+![Claude Code calling Rentinel and reporting a high-risk rental listing](assets/claude_code_MCP.png)
 
 ### Optional LLM explanations
 
