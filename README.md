@@ -59,14 +59,15 @@ personal data.
 | MCP server (`check_rental_listing`, `scan_for_injection`) | Built and tested with an MCP client |
 | Statistics Canada rent baselines (Q2 2026, 39 cities) | Loaded |
 | Synthetic benchmark with ablations | Built (see Results) |
-| Data pipeline: Airflow ingestion, dbt models and tests on DuckDB | In progress |
+| Data pipeline: Statistics Canada ingest into DuckDB | Built and tested |
+| Data pipeline: dbt models and tests, Airflow orchestration | Planned |
 | Real-world evaluation set, browser extension, screenshot input | Planned |
 
 ## Run it
 
 ```bash
-pip install -e ".[dev,mcp]"
-pytest                                    # 24 tests
+pip install -e ".[dev,mcp,pipeline]"
+pytest                                    # 31 tests
 uvicorn rentinel.api:app --reload         # demo page at http://localhost:8000, API docs at /docs
 ```
 
@@ -91,6 +92,19 @@ python -m rentinel.data.import_statcan raw_data/46100092.csv -o src/rentinel/dat
 ```
 
 By default Rentinel uses the real StatCan baselines; set `RENTINEL_BASELINES_CSV` to use another file.
+
+### Data pipeline (in progress)
+
+The first step loads the full Statistics Canada table, unchanged, into DuckDB (`raw.statcan_rents`):
+
+```bash
+python -m pipeline.ingest_statcan                               # download the current table
+python -m pipeline.ingest_statcan --file raw_data/46100092.csv  # or load a local copy
+```
+
+Each run replaces the table in one transaction, so re-running adds no duplicates and a failed load
+keeps the previous data. Set `RENTINEL_DUCKDB_PATH` to change the database file. Rentinel itself still
+reads its baselines from the CSV above.
 
 ### Use it from Claude Code (MCP server)
 

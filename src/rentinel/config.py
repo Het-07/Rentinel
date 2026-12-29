@@ -15,6 +15,8 @@ def _env(name: str, default: str) -> str:
 @dataclass
 class Settings:
     db_path: str = field(default_factory=lambda: _env("DB_PATH", "rentinel.db"))
+    # Analytics database filled by the data pipeline (pipeline/).
+    duckdb_path: str = field(default_factory=lambda: _env("DUCKDB_PATH", "rentinel.duckdb"))
     baselines_csv: str = field(
         default_factory=lambda: _env("BASELINES_CSV", str(PACKAGE_DIR / "data" / "rent_baselines.csv"))
     )

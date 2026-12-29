@@ -3,6 +3,8 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 *.db
+*.duckdb
+*.duckdb.wal
 .venv/
 .env
 # generated benchmark data (reproduce with eval/generate.py)
