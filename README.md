@@ -105,7 +105,7 @@ claude mcp add rentinel -- "$(pwd)/.venv/bin/python" -m rentinel.mcp_server
 Tools: `check_rental_listing` (full verdict with findings) and `scan_for_injection` (firewall only, for
 any untrusted text or HTML). Then ask Claude Code something like *"Is this rental listing a scam? ..."*.
 
-![Claude Code calling Rentinel and reporting a high-risk rental listing](assets/claude_code_MCP.png)
+![Claude Code calling Rentinel and reporting a high-risk rental listing](assets/claude_code_mcp.png)
 
 ### Optional LLM explanations
 
