@@ -42,6 +42,21 @@ def test_unit_type_and_geo_parsing():
     assert cma_from_geo("Moncton (CMA), New Brunswick") == "Moncton"
 
 
+def test_statcan_conversion_never_uses_paid_rent(tmp_path):
+    src = tmp_path / "46100092.csv"
+    rows = [("2026-04", "Québec, CMA", "House - 3 or more bedrooms", "Average asking rent", "2300"),
+            ("2026-04", "Québec, CMA", "Apartment - 3 or more bedrooms", "Average asking rent", ""),
+            ("2026-04", "Québec, CMA", "Apartment - 3 or more bedrooms", "Average paid rent", "1260"),
+            ("2026-04", "Saguenay, CMA", "Apartment - 2 bedrooms", "Average asking rent", ""),
+            ("2026-04", "Saguenay, CMA", "Apartment - 2 bedrooms", "Average paid rent", "880")]
+    with src.open("w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["REF_DATE", "GEO", "Rental unit type", "Estimates", "VALUE"])
+        w.writerows(rows)
+    out, _ = convert(src)
+    assert [(r["cma"], r["bedrooms"], r["asking_rent"]) for r in out] == [("Québec", 3, 2300)]
+
+
 def test_statcan_conversion_keeps_latest_quarter(tmp_path):
     src = tmp_path / "46100092.csv"
     cols = ["REF_DATE", "GEO", "DGUID", "Rental unit type", "UOM", "UOM_ID", "SCALAR_FACTOR", "SCALAR_ID",

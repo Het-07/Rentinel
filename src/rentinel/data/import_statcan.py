@@ -21,6 +21,7 @@ from collections import defaultdict
 from pathlib import Path
 
 SOURCE = "Statistics Canada, table 46-10-0092-01"
+ASKING_RENT = "Average asking rent"  # value of the "Estimates" column; the other is "Average paid rent"
 STANDARD_COLS = {"REF_DATE", "GEO", "DGUID", "UOM", "UOM_ID", "SCALAR_FACTOR", "SCALAR_ID", "VECTOR",
                  "COORDINATE", "VALUE", "STATUS", "SYMBOL", "TERMINATED", "DECIMALS"}
 
@@ -67,6 +68,9 @@ def convert(src: Path) -> tuple[list[dict], dict[str, int]]:
     skipped: dict[str, int] = defaultdict(int)
     latest: dict[tuple[str, int], tuple[str, float, bool]] = {}
     for r in rows:
+        # The table mixes asking and paid rents; paid rents of sitting tenants are much lower.
+        if r.get("Estimates", ASKING_RENT) != ASKING_RENT:
+            continue
         value = (r.get("VALUE") or "").strip()
         beds = bedrooms_from_unit_type(r.get(unit_col, ""))
         cma = cma_from_geo(r.get("GEO", ""))

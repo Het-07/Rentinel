@@ -42,7 +42,7 @@ listing text. The optional LLM (`llm.py`, any OpenAI-compatible endpoint such as
 writes the explanation. It receives sanitized text inside a delimited block that is marked as untrusted.
 
 **Real market data:** the price agent compares rent against Statistics Canada's Quarterly Rent
-Statistics (table 46-10-0092-01, Q2 2026): average asking rents for 41 Canadian cities by bedroom
+Statistics (table 46-10-0092-01, Q2 2026): average asking rents for 39 Canadian cities by bedroom
 count. Where Statistics Canada publishes no value (e.g. Moncton studios), the price check reports
 "no baseline" and stays out of the score instead of guessing.
 
@@ -57,7 +57,7 @@ personal data.
 | Firewall, four agents, scoring, explainable verdicts | Built and tested |
 | FastAPI service and demo page | Built |
 | MCP server (`check_rental_listing`, `scan_for_injection`) | Built and tested with an MCP client |
-| Statistics Canada rent baselines (Q2 2026, 41 cities) | Loaded |
+| Statistics Canada rent baselines (Q2 2026, 39 cities) | Loaded |
 | Synthetic benchmark with ablations | Built (see Results) |
 | Data pipeline: Airflow ingestion, dbt models and tests on DuckDB | In progress |
 | Real-world evaluation set, browser extension, screenshot input | Planned |
@@ -66,7 +66,7 @@ personal data.
 
 ```bash
 pip install -e ".[dev,mcp]"
-pytest                                    # 23 tests
+pytest                                    # 24 tests
 uvicorn rentinel.api:app --reload         # demo page at http://localhost:8000, API docs at /docs
 ```
 
