@@ -5,6 +5,10 @@ __pycache__/
 *.db
 *.duckdb
 *.duckdb.wal
+dbt/target/
+dbt/logs/
+dbt/.user.yml
+logs/
 .venv/
 .env
 # generated benchmark data (reproduce with eval/generate.py)

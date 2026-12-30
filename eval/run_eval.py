@@ -89,6 +89,7 @@ def metrics(rows: list[dict], flagged: list[bool], scores: list[float]) -> dict:
 
 def run_system(rows, corpus, disable=()) -> tuple[dict, list[float]]:
     settings = Settings()
+    settings.baselines_source = "csv"
     settings.baselines_csv = SAMPLE_BASELINES  # the benchmark is built around the sample baselines
     orch = Orchestrator(settings=settings, store=seeded_store(corpus), disable=disable)
     flagged, scores, latencies = [], [], []

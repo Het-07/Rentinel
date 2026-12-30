@@ -22,7 +22,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 mcp = ["mcp>=2,<3"]
-pipeline = ["duckdb>=1.1"]
+pipeline = ["duckdb>=1.1", "dbt-core>=1.9,<2", "dbt-duckdb>=1.9"]
 
 [project.scripts]
 rentinel-mcp = "rentinel.mcp_server:main"

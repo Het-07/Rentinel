@@ -42,7 +42,7 @@ listing text. The optional LLM (`llm.py`, any OpenAI-compatible endpoint such as
 writes the explanation. It receives sanitized text inside a delimited block that is marked as untrusted.
 
 **Real market data:** the price agent compares rent against Statistics Canada's Quarterly Rent
-Statistics (table 46-10-0092-01, Q2 2026): average asking rents for 39 Canadian cities by bedroom
+Statistics (table 46-10-0092-01, Q2 2026): average asking rents for 41 Canadian cities by bedroom
 count. Where Statistics Canada publishes no value (e.g. Moncton studios), the price check reports
 "no baseline" and stays out of the score instead of guessing.
 
@@ -57,17 +57,18 @@ personal data.
 | Firewall, four agents, scoring, explainable verdicts | Built and tested |
 | FastAPI service and demo page | Built |
 | MCP server (`check_rental_listing`, `scan_for_injection`) | Built and tested with an MCP client |
-| Statistics Canada rent baselines (Q2 2026, 39 cities) | Loaded |
+| Statistics Canada rent baselines (Q2 2026, 41 cities) | Loaded |
 | Synthetic benchmark with ablations | Built (see Results) |
 | Data pipeline: Statistics Canada ingest into DuckDB | Built and tested |
-| Data pipeline: dbt models and tests, Airflow orchestration | Planned |
+| Data pipeline: dbt models on DuckDB (rent baselines by city, bedrooms and quarter) | Built and tested |
+| Data pipeline: dbt data-quality tests, Airflow orchestration | Planned |
 | Real-world evaluation set, browser extension, screenshot input | Planned |
 
 ## Run it
 
 ```bash
 pip install -e ".[dev,mcp,pipeline]"
-pytest                                    # 31 tests
+pytest                                    # 34 tests
 uvicorn rentinel.api:app --reload         # demo page at http://localhost:8000, API docs at /docs
 ```
 
@@ -95,16 +96,18 @@ By default Rentinel uses the real StatCan baselines; set `RENTINEL_BASELINES_CSV
 
 ### Data pipeline (in progress)
 
-The first step loads the full Statistics Canada table, unchanged, into DuckDB (`raw.statcan_rents`):
+The pipeline loads the full Statistics Canada table, unchanged, into DuckDB (`raw.statcan_rents`), then
+dbt cleans it and builds the rent baselines (`gold.fct_rent_baseline`). Run it from the project folder:
 
 ```bash
 python -m pipeline.ingest_statcan                               # download the current table
 python -m pipeline.ingest_statcan --file raw_data/46100092.csv  # or load a local copy
+dbt build --project-dir dbt --profiles-dir dbt
 ```
 
-Each run replaces the table in one transaction, so re-running adds no duplicates and a failed load
-keeps the previous data. Set `RENTINEL_DUCKDB_PATH` to change the database file. Rentinel itself still
-reads its baselines from the CSV above.
+Each load replaces the raw table in one transaction, so re-running adds no duplicates and a failed load
+keeps the previous data. Set `RENTINEL_DUCKDB_PATH` to change the database file. Rentinel reads its
+baselines from the CSV above by default; set `RENTINEL_BASELINES_SOURCE=duckdb` to use the dbt table.
 
 ### Use it from Claude Code (MCP server)
 

@@ -1,0 +1,11 @@
+version: 2
+
+models:
+  - name: fct_rent_baseline
+    description: Average asking rent, one row per city, bedroom count (3 = three or more) and quarter.
+  - name: dim_geography
+    description: Cities with their province. The all-CMA average has is_aggregate = true and no province.
+  - name: dim_unit_type
+    description: Statistics Canada unit types and the bedroom count each one maps to.
+  - name: dim_quarter
+    description: Quarters, keyed by the year and first month, e.g. 2026-04.

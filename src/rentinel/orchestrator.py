@@ -29,7 +29,7 @@ class Orchestrator:
                  agents: Iterable[Agent] | None = None, disable: Iterable[str] = (), explainer=None):
         self.settings = settings or Settings()
         self.store = store or Store(self.settings.db_path)
-        self.baselines = BaselineTable.from_csv(self.settings.baselines_csv)
+        self.baselines = BaselineTable.load(self.settings)
         self.kb = KnowledgeBase(self.settings.knowledge_path)
         self.disable = set(disable)
         all_agents = list(agents) if agents is not None else [

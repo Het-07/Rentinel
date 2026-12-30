@@ -17,6 +17,8 @@ class Settings:
     db_path: str = field(default_factory=lambda: _env("DB_PATH", "rentinel.db"))
     # Analytics database filled by the data pipeline (pipeline/).
     duckdb_path: str = field(default_factory=lambda: _env("DUCKDB_PATH", "rentinel.duckdb"))
+    # Where rent baselines come from: "csv" (baselines_csv) or "duckdb" (dbt gold table in duckdb_path).
+    baselines_source: str = field(default_factory=lambda: _env("BASELINES_SOURCE", "csv"))
     baselines_csv: str = field(
         default_factory=lambda: _env("BASELINES_CSV", str(PACKAGE_DIR / "data" / "rent_baselines.csv"))
     )

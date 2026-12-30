@@ -40,6 +40,9 @@ def bedrooms_from_unit_type(text: str) -> int | None:
 
 
 def cma_from_geo(geo: str) -> str | None:
+    # Statistics Canada publishes Ottawa - Gatineau as two parts with very different rents.
+    if m := re.search(r"^Ottawa.*\b(Ontario|Quebec) part\b", geo, re.I):
+        return "Ottawa" if m.group(1).lower() == "ontario" else "Gatineau"
     if re.search(r"\bpart\b", geo, re.I) or geo.strip().lower() == "canada":
         return None
     name = geo.split(",")[0]

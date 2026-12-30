@@ -28,6 +28,31 @@ class BaselineTable:
         ]
         return cls(rows)
 
+    @classmethod
+    def from_duckdb(cls, path: str | Path) -> "BaselineTable":
+        """Latest quarter per city and bedroom count from the dbt gold table (needs the `pipeline` extra)."""
+        import duckdb
+
+        from rentinel.data.import_statcan import SOURCE
+        with duckdb.connect(str(path), read_only=True) as con:
+            rows = con.execute(
+                """SELECT cma, bedrooms, asking_rent, quarter FROM gold.fct_rent_baseline
+                   QUALIFY row_number() OVER (PARTITION BY cma, bedrooms ORDER BY quarter DESC) = 1"""
+            ).fetchall()
+        return cls([Baseline(cma, beds, rent, quarter, SOURCE) for cma, beds, rent, quarter in rows])
+
+    @classmethod
+    def load(cls, settings) -> "BaselineTable":
+        if settings.baselines_source == "csv":
+            return cls.from_csv(settings.baselines_csv)
+        if settings.baselines_source == "duckdb":
+            return cls.from_duckdb(settings.duckdb_path)
+        raise ValueError(f"RENTINEL_BASELINES_SOURCE must be 'csv' or 'duckdb', not {settings.baselines_source!r}")
+
+    @property
+    def rows(self) -> list[Baseline]:
+        return list(self._rows.values())
+
     def get(self, cma: str | None, bedrooms: int | None) -> Baseline | None:
         if cma is None or bedrooms is None:
             return None

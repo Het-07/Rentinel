@@ -1,0 +1,8 @@
+# Run from the repository root: dbt build --project-dir dbt --profiles-dir dbt
+rentinel:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      path: "{{ env_var('RENTINEL_DUCKDB_PATH', 'rentinel.duckdb') }}"
+      threads: 4

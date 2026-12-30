@@ -38,7 +38,9 @@ def test_unit_type_and_geo_parsing():
     assert bedrooms_from_unit_type("Room") is None
     assert bedrooms_from_unit_type("Total, all unit types") is None
     assert cma_from_geo("Halifax, Nova Scotia") == "Halifax"
-    assert cma_from_geo("Ottawa - Gatineau, Ontario part, Ontario/Quebec") is None
+    assert cma_from_geo("Ottawa - Gatineau, Ontario part, Ontario/Quebec") == "Ottawa"
+    assert cma_from_geo("Ottawa - Gatineau (Quebec part), Census metropolitan area (CMA)") == "Gatineau"
+    assert cma_from_geo("Lloydminster (Alberta part), Alberta") is None
     assert cma_from_geo("Moncton (CMA), New Brunswick") == "Moncton"
 
 

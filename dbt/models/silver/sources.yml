@@ -1,0 +1,8 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: statcan_rents
+        description: Statistics Canada table 46-10-0092-01, unchanged (loaded by pipeline/ingest_statcan.py).

@@ -1,0 +1,19 @@
+name: rentinel
+version: "1.0.0"
+profile: rentinel
+
+flags:
+  send_anonymous_usage_stats: false
+
+models:
+  rentinel:
+    silver:
+      +schema: silver
+      +materialized: view
+    gold:
+      +schema: gold
+      +materialized: table
+
+seeds:
+  rentinel:
+    +schema: silver
