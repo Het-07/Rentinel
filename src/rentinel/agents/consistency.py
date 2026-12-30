@@ -12,6 +12,7 @@ from typing import Protocol
 from rentinel.agents.base import Agent, Context
 from rentinel.agents.price import rent_amounts_in_text
 from rentinel.models import Evidence, Signal
+from rentinel.text import city_key
 
 _WORD_NUM = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "single": 1}
 _BEDS = re.compile(r"\b(\d|one|two|three|four|five|single)[\s-]*(?:bed(?:room)?s?|br|bdrm?s?)\b", re.I)
@@ -62,11 +63,11 @@ class ConsistencyAgent(Agent):
                                                f"${amounts[0]:,.0f}.")))
 
         if lst.cma:
-            allowed = _CMA_ALIASES.get(lst.cma.lower(), {lst.cma.lower()})
+            allowed = _CMA_ALIASES.get(city_key(lst.cma), {city_key(lst.cma)})
             for m in _LOCATED.finditer(text):
                 place = m.group(1).lower()
                 city = next((c for c in _CITIES if place.startswith(c)), None)
-                if city and city not in allowed:
+                if city and city_key(city) not in allowed:
                     issues.append((0.40, Evidence(text=f"Listing is in {lst.cma}, but the description places the unit "
                                                        f"in {city.title()}.", excerpt=m.group(0))))
                     break

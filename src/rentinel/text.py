@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 
 _SENTENCE_SPLIT = re.compile(r"(?<=[.!?])\s+|\n+")
 _TOKEN = re.compile(r"[a-z0-9$]+(?:[-'][a-z0-9]+)*")
@@ -19,6 +20,13 @@ def sentences(text: str) -> list[str]:
 def tokenize(text: str, drop_stopwords: bool = True) -> list[str]:
     toks = _TOKEN.findall((text or "").lower())
     return [t for t in toks if not (drop_stopwords and t in STOPWORDS)]
+
+
+def city_key(name: str) -> str:
+    """Key for matching city names: ignores case, accents, punctuation and spacing (Montréal = montreal)."""
+    plain = "".join(c for c in unicodedata.normalize("NFKD", name) if not unicodedata.combining(c)).lower()
+    key = " ".join(re.sub(r"[^a-z0-9]+", " ", re.sub(r"['\u2019]", "", plain)).split())
+    return "quebec" if key == "quebec city" else key  # Statistics Canada calls it "Québec"
 
 
 def clip(value: float, low: float = 0.0, high: float = 1.0) -> float:

@@ -10,6 +10,8 @@ import threading
 import time
 from dataclasses import dataclass
 
+from rentinel.text import city_key
+
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS observations (
     listing_id TEXT PRIMARY KEY, cma TEXT, bedrooms INTEGER, price REAL, address TEXT, seen_at REAL
@@ -43,7 +45,7 @@ class Store:
             return
         with self._lock:
             self._conn.execute("INSERT OR REPLACE INTO observations VALUES (?,?,?,?,?,?)",
-                               (listing_id, cma.lower(), bedrooms, price, address, time.time()))
+                               (listing_id, city_key(cma), bedrooms, price, address, time.time()))
             self._conn.commit()
 
     def comparables(self, cma: str, bedrooms: int, exclude_id: str, max_age_days: int = 120) -> list[float]:
@@ -51,7 +53,7 @@ class Store:
         with self._lock:
             rows = self._conn.execute(
                 "SELECT price FROM observations WHERE cma=? AND bedrooms=? AND listing_id<>? AND seen_at>=?",
-                (cma.lower(), min(bedrooms, 3), exclude_id, cutoff)).fetchall()
+                (city_key(cma), min(bedrooms, 3), exclude_id, cutoff)).fetchall()
         return [r[0] for r in rows]
 
     def add_image_hashes(self, listing_id, hashes: list[str], address, cma, price) -> None:

@@ -5,6 +5,8 @@ import csv
 from dataclasses import dataclass
 from pathlib import Path
 
+from rentinel.text import city_key
+
 
 @dataclass(frozen=True)
 class Baseline:
@@ -17,7 +19,7 @@ class Baseline:
 
 class BaselineTable:
     def __init__(self, rows: list[Baseline]):
-        self._rows = {(r.cma.lower(), r.bedrooms): r for r in rows}
+        self._rows = {(city_key(r.cma), r.bedrooms): r for r in rows}
 
     @classmethod
     def from_csv(cls, path: str | Path) -> "BaselineTable":
@@ -56,7 +58,7 @@ class BaselineTable:
     def get(self, cma: str | None, bedrooms: int | None) -> Baseline | None:
         if cma is None or bedrooms is None:
             return None
-        return self._rows.get((cma.lower(), min(bedrooms, 3)))  # 3 = "3 bedrooms or more"
+        return self._rows.get((city_key(cma), min(bedrooms, 3)))  # 3 = "3 bedrooms or more"
 
     @property
     def as_of(self) -> str:

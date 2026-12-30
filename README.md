@@ -68,7 +68,7 @@ personal data.
 
 ```bash
 pip install -e ".[dev,mcp,pipeline]"
-pytest                                    # 34 tests
+pytest                                    # 39 tests
 uvicorn rentinel.api:app --reload         # demo page at http://localhost:8000, API docs at /docs
 ```
 
